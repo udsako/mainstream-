@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Opportunity, OpportunityCategory, isOpen } from "@/lib/opportunities";
+import { Opportunity, OpportunityCategory, RegistrationMode, REGISTRATION_MODE_LABELS, isOpen } from "@/lib/opportunities";
 
 const DEFAULT_CATEGORIES: string[] = ["Tryout", "Tournament", "Sponsorship", "Volunteer", "Training", "Skill Development Training"];
 
@@ -12,6 +12,7 @@ const EMPTY_FORM = {
   description: "",
   deadline: "",
   keepVisibleAfterDeadline: true,
+  registrationMode: "both" as RegistrationMode,
   subEventsText: "",
   ticketLink: "",
   bankDetails: "",
@@ -310,6 +311,7 @@ export default function AdminPage() {
       description: o.description,
       deadline: o.deadline,
       keepVisibleAfterDeadline: !!o.keepVisibleAfterDeadline,
+      registrationMode: (o.registrationMode ?? "both") as RegistrationMode,
       subEventsText: (o.subEvents || []).join("\n"),
       ticketLink: o.ticketLink || "",
       bankDetails: o.bankDetails || "",
@@ -705,6 +707,24 @@ export default function AdminPage() {
           />
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs uppercase tracking-widest text-white/50">
+              Who can register?
+            </label>
+            <select
+              value={form.registrationMode}
+              onChange={(e) => setForm({ ...form, registrationMode: e.target.value as RegistrationMode })}
+              className="w-full rounded-sm border border-court-line bg-court-black px-4 py-2.5 text-sm text-white outline-none focus-visible:border-mainstream-orange"
+            >
+              {(Object.keys(REGISTRATION_MODE_LABELS) as RegistrationMode[]).map((m) => (
+                <option key={m} value={m}>{REGISTRATION_MODE_LABELS[m]}</option>
+              ))}
+            </select>
+            <p className="mt-1 text-xs text-white/30">
+              Training or camp: choose &quot;Participants only&quot;. Championships and
+              competitions: choose &quot;Participants and viewers&quot;.
+            </p>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs uppercase tracking-widest text-white/50">
               Sub-events (optional — one per line)
             </label>
             <textarea
@@ -847,6 +867,15 @@ export default function AdminPage() {
                       className="rounded-sm border border-court-line bg-court-black px-3 py-2 text-sm text-white outline-none focus-visible:border-mainstream-orange sm:col-span-2"
                       placeholder="Description"
                     />
+                    <select
+                      value={editForm.registrationMode}
+                      onChange={(e) => setEditForm({ ...editForm, registrationMode: e.target.value as RegistrationMode })}
+                      className="rounded-sm border border-court-line bg-court-black px-3 py-2 text-sm text-white outline-none focus-visible:border-mainstream-orange sm:col-span-2"
+                    >
+                      {(Object.keys(REGISTRATION_MODE_LABELS) as RegistrationMode[]).map((m) => (
+                        <option key={m} value={m}>Who can register: {REGISTRATION_MODE_LABELS[m]}</option>
+                      ))}
+                    </select>
                     <textarea
                       value={editForm.subEventsText}
                       onChange={(e) => setEditForm({ ...editForm, subEventsText: e.target.value })}

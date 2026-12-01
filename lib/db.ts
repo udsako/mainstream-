@@ -1,5 +1,7 @@
 import { supabase } from "./supabase";
-import { Opportunity } from "./opportunities";
+import { Opportunity, RegistrationMode } from "./opportunities";
+
+const MODES: RegistrationMode[] = ["both", "participants", "viewers", "none"];
 
 function fromRow(row: any): Opportunity {
   return {
@@ -12,6 +14,7 @@ function fromRow(row: any): Opportunity {
     keepVisibleAfterDeadline: row.keep_visible_after_deadline,
     subEvents: row.sub_events || undefined,
     ticketLink: row.ticket_link || undefined,
+    registrationMode: MODES.includes(row.registration_mode) ? row.registration_mode : "both",
   };
 }
 
@@ -47,6 +50,7 @@ export async function add(opportunity: Opportunity): Promise<void> {
     keep_visible_after_deadline: opportunity.keepVisibleAfterDeadline ?? false,
     sub_events: opportunity.subEvents && opportunity.subEvents.length > 0 ? opportunity.subEvents : null,
     ticket_link: opportunity.ticketLink || null,
+    registration_mode: opportunity.registrationMode ?? "both",
   });
   if (error) throw new Error(error.message);
 }
@@ -66,6 +70,9 @@ export async function update(id: string, updates: Partial<Opportunity>): Promise
   }
   if (updates.ticketLink !== undefined) {
     payload.ticket_link = updates.ticketLink || null;
+  }
+  if (updates.registrationMode !== undefined && MODES.includes(updates.registrationMode)) {
+    payload.registration_mode = updates.registrationMode;
   }
 
   const { error } = await supabase.from("opportunities").update(payload).eq("id", id);

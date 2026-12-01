@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
 import { getById } from "@/lib/db";
-import { isOpen } from "@/lib/opportunities";
+import { getRegistrationMode, isCompetitive, isOpen } from "@/lib/opportunities";
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -52,8 +52,6 @@ export default async function OpportunityRegistrationPage({
     notFound();
   }
 
-  const initialType: RegistrationType = type;
-
   const opportunity = await getById(id);
 
   if (!opportunity) {
@@ -69,7 +67,15 @@ export default async function OpportunityRegistrationPage({
     redirect(`/opportunities/${id}`);
   }
 
+  // Respect the admin's "who can register" setting.
+  const mode = getRegistrationMode(opportunity);
+  if (mode === "none") redirect(`/opportunities/${id}`);
+  if (mode === "participants" && type !== "player") redirect(`/opportunities/${id}/player`);
+  if (mode === "viewers" && type !== "viewer") redirect(`/opportunities/${id}/viewer`);
+
+  const initialType: RegistrationType = type;
   const open = isOpen(opportunity);
+  const participantWord = isCompetitive(opportunity.category) ? "Player" : "Participant";
 
   return (
     <main>
@@ -95,7 +101,7 @@ export default async function OpportunityRegistrationPage({
 
             <p className="mt-3 text-sm text-white/50">
               {initialType === "player"
-                ? "Player registration"
+                ? `${participantWord} registration`
                 : "Viewer registration"}
             </p>
           </div>

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getRegistrationMode, isCompetitive } from "@/lib/opportunities";
 import type { Opportunity } from "@/lib/opportunities";
 
 const IS_SPONSOR_TYPE = (category: string) =>
@@ -17,14 +18,23 @@ export default function OpportunityApplicationForm({
   initialType?: RegistrationType;
 }) {
   const sponsorStyle = IS_SPONSOR_TYPE(opportunity.category);
+  const mode = getRegistrationMode(opportunity);
+  const competitive = isCompetitive(opportunity.category);
+  const participantLabel = competitive ? "Player" : "Participant";
+  const participantHint = competitive ? "Trying out / competing" : "Joining the program";
   const hasBundle =
     !!opportunity.subEvents && opportunity.subEvents.length > 0;
   const hasTicketLink = !!opportunity.ticketLink;
 
   const router = useRouter();
 
-  const [registrationType, setRegistrationType] =
+  const [pickedType, setRegistrationType] =
     useState<RegistrationType>(initialType);
+
+  // The admin's "who can register" setting decides what's allowed.
+  const registrationType: RegistrationType =
+    mode === "participants" ? "player" : mode === "viewers" ? "viewer" : pickedType;
+  const showToggle = !sponsorStyle && mode === "both";
 
   const [form, setForm] = useState({
     name: "",
@@ -96,6 +106,24 @@ export default function OpportunityApplicationForm({
     }
   }
 
+  if (mode === "none" && !sponsorStyle) {
+    return (
+      <div className="rounded-md border border-court-line bg-court-panel p-6 text-center">
+        <p className="font-display text-xl text-white">Want to know more?</p>
+        <p className="mt-2 text-sm text-white/50">
+          Registration for this one isn&apos;t handled online. Get in touch and
+          we&apos;ll give you the details.
+        </p>
+        <a
+          href="/#contact"
+          className="mc-btn-primary mt-5 inline-block rounded-sm bg-mainstream-orange px-6 py-3 text-sm font-semibold uppercase tracking-widest text-court-black transition hover:bg-mainstream-hot"
+        >
+          Contact us
+        </a>
+      </div>
+    );
+  }
+
   if (status === "sent") {
     return (
       <div className="rounded-md border border-mainstream-orange/40 bg-mainstream-orange/5 p-6 text-center">
@@ -121,7 +149,9 @@ export default function OpportunityApplicationForm({
           ? "Reach out about this"
           : showTicketCta
             ? "Get your ticket"
-            : "Register your interest"}
+            : mode === "participants" && !competitive
+              ? "Join this program"
+              : "Register your interest"}
       </h3>
 
       <p className="mt-1 text-sm text-white/50">
@@ -134,7 +164,7 @@ export default function OpportunityApplicationForm({
               : "Fill this in and we'll follow up with details."}
       </p>
 
-      {!sponsorStyle && (
+      {showToggle && (
         <div className="mt-5">
           <label className="mb-2 block font-mono text-xs uppercase tracking-widest text-white/50">
             I am registering as a
@@ -151,9 +181,9 @@ export default function OpportunityApplicationForm({
                   : "border-court-line text-white/50 hover:border-white/30"
               }`}
             >
-              <span className="block font-semibold">Player</span>
+              <span className="block font-semibold">{participantLabel}</span>
               <span className="mt-0.5 block text-xs text-white/40">
-                Trying out / competing
+                {participantHint}
               </span>
             </button>
 
