@@ -1,4 +1,4 @@
-export type OpportunityCategory = "Tryout" | "Tournament" | "Sponsorship" | "Volunteer";
+export type OpportunityCategory = string;
 
 export interface Opportunity {
   id: string;

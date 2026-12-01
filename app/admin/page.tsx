@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Opportunity, OpportunityCategory, isOpen } from "@/lib/opportunities";
 
-const CATEGORIES: OpportunityCategory[] = ["Tryout", "Tournament", "Sponsorship", "Volunteer"];
+const DEFAULT_CATEGORIES: string[] = ["Tryout", "Tournament", "Sponsorship", "Volunteer", "Training", "Skill Development Training"];
 
 const EMPTY_FORM = {
   title: "",
@@ -267,7 +267,7 @@ export default function AdminPage() {
     e.preventDefault();
     setSubmitError("");
 
-    if (!form.title || !form.venue || !form.description || !form.deadline) {
+    if (!form.title || !form.category.trim() || !form.venue || !form.description || !form.deadline) {
       setSubmitError("Fill in all fields.");
       return;
     }
@@ -277,6 +277,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...form,
+        category: form.category.trim(),
         subEvents: form.subEventsText
           .split("\n")
           .map((line) => line.trim())
@@ -322,7 +323,7 @@ export default function AdminPage() {
 
   async function saveEdit(id: string) {
     setEditError("");
-    if (!editForm.title || !editForm.venue || !editForm.description || !editForm.deadline) {
+    if (!editForm.title || !editForm.category.trim() || !editForm.venue || !editForm.description || !editForm.deadline) {
       setEditError("Fill in all fields.");
       return;
     }
@@ -332,6 +333,7 @@ export default function AdminPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...editForm,
+        category: editForm.category.trim(),
         subEvents: editForm.subEventsText
           .split("\n")
           .map((line) => line.trim())
@@ -442,6 +444,10 @@ export default function AdminPage() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
+
+  const CATEGORIES: string[] = Array.from(
+    new Set([...DEFAULT_CATEGORIES, ...opportunities.map((o) => o.category).filter(Boolean)])
+  );
 
   if (checkingSession) {
     return (
@@ -672,15 +678,18 @@ export default function AdminPage() {
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             className="rounded-sm border border-court-line bg-court-black px-4 py-2.5 text-sm text-white outline-none focus-visible:border-mainstream-orange sm:col-span-2"
           />
-          <select
+          <input
+            list="category-options"
+            placeholder="Category (pick or type your own)"
             value={form.category}
-            onChange={(e) => setForm({ ...form, category: e.target.value as OpportunityCategory })}
+            onChange={(e) => setForm({ ...form, category: e.target.value })}
             className="rounded-sm border border-court-line bg-court-black px-4 py-2.5 text-sm text-white outline-none focus-visible:border-mainstream-orange"
-          >
+          />
+          <datalist id="category-options">
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c} />
             ))}
-          </select>
+          </datalist>
           <input
             placeholder="Venue"
             value={form.venue}
@@ -818,15 +827,13 @@ export default function AdminPage() {
                       className="rounded-sm border border-court-line bg-court-black px-3 py-2 text-sm text-white outline-none focus-visible:border-mainstream-orange sm:col-span-2"
                       placeholder="Title"
                     />
-                    <select
+                    <input
+                      list="category-options"
+                      placeholder="Category"
                       value={editForm.category}
-                      onChange={(e) => setEditForm({ ...editForm, category: e.target.value as OpportunityCategory })}
+                      onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
                       className="rounded-sm border border-court-line bg-court-black px-3 py-2 text-sm text-white outline-none focus-visible:border-mainstream-orange"
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
+                    />
                     <input
                       value={editForm.venue}
                       onChange={(e) => setEditForm({ ...editForm, venue: e.target.value })}
