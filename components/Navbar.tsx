@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
-const LINKS = [
+const MAIN_LINKS = [
   { label: "Home", href: "/" },
   { label: "About Us", href: "/about" },
   { label: "Opportunities", href: "/opportunities" },
@@ -12,13 +14,25 @@ const LINKS = [
   { label: "Contact", href: "/contact" },
 ];
 
+const BASKETBALL_LINKS = [
+  { label: "Players", href: "/stats" },
+  { label: "Scoreboard", href: "/scoreboard" },
+];
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
 
+  const closeMenu = () => setOpen(false);
+
   return (
     <header className="sticky top-0 z-50 border-b border-court-line bg-court-black/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 py-4">
-        <a href="/" className="flex items-center gap-3">
+      <nav className="relative mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
+        {/* Logo */}
+        <Link
+          href="/"
+          onClick={closeMenu}
+          className="flex items-center gap-3"
+        >
           <Image
             src="/logo.jpg"
             alt="Mainstream Basketball Club logo"
@@ -26,53 +40,87 @@ export default function Navbar() {
             height={40}
             className="rounded-full"
           />
-          <span className="font-display text-xl tracking-wide sm:text-xl">
+
+          <span className="font-display text-xl tracking-wide">
             MAINSTREAM<span className="text-mainstream-orange">.</span>
           </span>
-        </a>
+        </Link>
 
-        <div className="hidden items-center gap-6 lg:gap-8 md:flex">
-          <ul className="flex flex-wrap gap-4 lg:gap-6">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className="font-body text-sm uppercase tracking-widest text-white/70 transition hover:text-mainstream-orange"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-
-        </div>
-
+        {/* Menu toggle */}
         <button
-          className="text-white md:hidden"
+          type="button"
+          className="flex items-center gap-3 rounded-sm border border-court-line px-4 py-2 text-white transition hover:border-mainstream-orange hover:text-mainstream-orange"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          aria-label="Toggle menu"
+          aria-controls="main-navigation-menu"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         >
-          <span className="block h-0.5 w-6 bg-white" />
-          <span className="mt-1.5 block h-0.5 w-6 bg-white" />
-          <span className="mt-1.5 block h-0.5 w-6 bg-white" />
+          <span className="font-body text-xs font-semibold uppercase tracking-widest">
+            {open ? "Close" : "Menu"}
+          </span>
+
+          <span className="flex w-5 flex-col gap-1.5">
+            {open ? (
+              <span className="text-xl leading-none">×</span>
+            ) : (
+              <>
+                <span className="h-0.5 w-5 bg-current" />
+                <span className="h-0.5 w-5 bg-current" />
+                <span className="h-0.5 w-5 bg-current" />
+              </>
+            )}
+          </span>
         </button>
       </nav>
 
+      {/* Dropdown menu */}
       {open && (
-        <ul className="flex flex-col gap-4 border-t border-court-line bg-court-black px-6 py-5 md:hidden">
-          {LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className="font-body text-sm uppercase tracking-widest text-white/70 transition hover:text-mainstream-orange"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div
+          id="main-navigation-menu"
+          className="absolute left-0 right-0 top-full border-b border-court-line bg-court-black shadow-2xl"
+        >
+          <div className="mx-auto grid max-w-6xl gap-8 px-6 py-7 sm:grid-cols-2 sm:px-8">
+            <div>
+              <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-mainstream-orange">
+                Main Pages
+              </p>
+
+              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {MAIN_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={closeMenu}
+                      className="block font-body text-sm uppercase tracking-widest text-white/70 transition hover:translate-x-1 hover:text-mainstream-orange"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-mainstream-orange">
+                Basketball
+              </p>
+
+              <ul className="flex flex-col gap-4">
+                {BASKETBALL_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={closeMenu}
+                      className="block font-body text-sm uppercase tracking-widest text-white/70 transition hover:translate-x-1 hover:text-mainstream-orange"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       )}
     </header>
   );

@@ -654,6 +654,9 @@ export default function AdminPage() {
             <a href="/" className="text-sm text-white/50 hover:text-mainstream-orange">
               ← Back to site
             </a>
+            <a href="/admin/stats" className="text-sm text-white/50 hover:text-mainstream-orange">
+              Manage stats
+            </a>
             <button
               onClick={handleLogout}
               className="rounded-sm border border-court-line px-4 py-2 text-xs uppercase tracking-widest text-white/60 hover:border-mainstream-orange hover:text-mainstream-orange"
