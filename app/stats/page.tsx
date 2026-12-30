@@ -74,27 +74,29 @@ export default async function StatsHome() {
             <Link
               key={g.id}
               href={`/stats/games/${g.id}`}
-              className="flex items-center justify-between gap-4 rounded-md border border-court-line bg-court-panel px-5 py-6 transition hover:border-mainstream-orange sm:px-6 sm:py-7"
+              className="grid grid-cols-1 gap-4 rounded-md border border-court-line bg-court-panel px-4 py-5 transition hover:border-mainstream-orange sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:py-6"
             >
               <div className="min-w-0 space-y-3">
-                <p className="truncate font-display text-lg text-white sm:text-xl">
-                  {g.homeName}{" "}
-                  <span className="text-mainstream-orange">
-                    {g.homeScore}
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:gap-3">
+                  <span className="min-w-0 break-words text-right font-display text-base leading-tight text-white sm:text-lg sm:text-left">
+                    {g.homeName}
                   </span>
-                  <span className="mx-2 text-white/30">–</span>
-                  <span className="text-mainstream-orange">
-                    {g.awayScore}
-                  </span>{" "}
-                  {g.awayName}
-                </p>
 
-                <p className="font-mono text-xs text-white/40">
+                  <span className="shrink-0 whitespace-nowrap font-display text-lg text-mainstream-orange sm:text-xl">
+                    {g.homeScore} – {g.awayScore}
+                  </span>
+
+                  <span className="min-w-0 break-words text-left font-display text-base leading-tight text-white sm:text-lg">
+                    {g.awayName}
+                  </span>
+                </div>
+
+                <p className="font-mono text-[10px] leading-relaxed text-white/40 sm:text-xs">
                   {formatGameDate(g.gameDate)} · {g.competition}
                 </p>
               </div>
 
-              <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-white/40">
+              <span className="w-fit rounded-sm border border-court-line px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-white/50">
                 {g.status === "final"
                   ? "Final"
                   : g.status === "live"

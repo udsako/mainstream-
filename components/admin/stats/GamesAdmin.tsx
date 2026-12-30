@@ -134,19 +134,32 @@ export default function GamesAdmin() {
   const [saving, setSaving] = useState(false);
 
   async function load() {
+  try {
     const [g, p, t] = await Promise.all([
-      fetch("/api/stats/games"),
-      fetch("/api/stats/players"),
-      fetch("/api/stats/teams"),
+      fetch("/api/stats/games", { cache: "no-store" }),
+      fetch("/api/stats/players", { cache: "no-store" }),
+      fetch("/api/stats/teams", { cache: "no-store" }),
     ]);
+
     if (!g.ok || !p.ok || !t.ok) {
       setError("Couldn't load games, players or teams.");
       return;
     }
-    setGames(await g.json());
-    setPlayers(await p.json());
-    setTeams(await t.json());
+
+    const [gamesData, playersData, teamsData] = await Promise.all([
+      g.json(),
+      p.json(),
+      t.json(),
+    ]);
+
+    setGames(gamesData);
+    setPlayers(playersData);
+    setTeams(teamsData);
+    setError("");
+  } catch {
+    setError("Couldn't connect while loading games, players or teams.");
   }
+}
 
   useEffect(() => {
     load();

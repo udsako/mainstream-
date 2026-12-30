@@ -82,6 +82,70 @@ export async function markUndone(
   if (error) throw new Error(error.message);
 }
 
+
+export async function updateLiveEvent(
+  gameId: string,
+  event: Omit<LiveEvent, "undone"> 
+): Promise<void> {
+  const { error } = await supabase
+    .from("stat_events")
+    .update({
+      side: event.side,
+      player_id: event.playerId,
+      type: event.type,
+      period: event.period,
+    })
+    .eq("game_id", gameId)
+    .eq("id", event.id);
+
+  if (error) throw new Error(error.message);
+}
+
+export async function setStartingLineup(
+  gameId: string,
+  side: Side,
+  playerIds: string[]
+): Promise<void> {
+  const { data: roster, error: rosterError } = await supabase
+    .from("game_stats")
+    .select("player_id")
+    .eq("game_id", gameId)
+    .eq("side", side);
+
+  if (rosterError) throw new Error(rosterError.message);
+
+  const rosterIds = new Set(
+    (roster || []).map((row) => row.player_id)
+  );
+
+  if (
+    playerIds.length !== 5 ||
+    new Set(playerIds).size !== 5 ||
+    playerIds.some((id) => !rosterIds.has(id))
+  ) {
+    throw new Error(
+      "Select exactly five players from this team's game roster."
+    );
+  }
+
+  const { error: resetError } = await supabase
+    .from("game_stats")
+    .update({ started: false })
+    .eq("game_id", gameId)
+    .eq("side", side);
+
+  if (resetError) throw new Error(resetError.message);
+
+  const { error: updateError } = await supabase
+    .from("game_stats")
+    .update({ started: true })
+    .eq("game_id", gameId)
+    .in("player_id", playerIds);
+
+  if (updateError) throw new Error(updateError.message);
+}
+
+
 // Substitutions are deliberately separate from LiveEvent.
 // They never contribute to points, fouls, rebounds, or other player statistics.
 

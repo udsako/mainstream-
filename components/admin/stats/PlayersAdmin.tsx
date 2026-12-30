@@ -34,15 +34,24 @@ export default function PlayersAdmin() {
   const [uploading, setUploading] = useState(false);
 
   async function load() {
-    const res = await fetch("/api/stats/players");
+  try {
+    const res = await fetch("/api/stats/players", {
+      cache: "no-store",
+    });
+
     if (!res.ok) {
       setError(await readError(res, "Couldn't load players."));
-      setLoading(false);
       return;
     }
+
     setPlayers(await res.json());
+    setError("");
+  } catch {
+    setError("Couldn't connect while loading players.");
+  } finally {
     setLoading(false);
   }
+}
 
   useEffect(() => {
     load();
@@ -96,7 +105,7 @@ export default function PlayersAdmin() {
       return;
     }
     reset();
-    load();
+    await load();
   }
 
   async function remove(p: AdminPlayer) {

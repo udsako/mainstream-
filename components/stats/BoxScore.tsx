@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -43,11 +44,20 @@ export default function BoxScore({ sides }: { sides: BoxSide[] }) {
   const [active, setActive] = useState(0);
 
   if (sides.length === 0) {
-    return <p className="text-sm text-white/50">No player stats have been recorded for this game yet.</p>;
+    return (
+      <p className="text-sm text-white/50">
+        No player stats have been recorded for this game yet.
+      </p>
+    );
   }
 
   const side = sides[Math.min(active, sides.length - 1)];
-  const total = (key: keyof BoxRow) => side.rows.reduce((sum, r) => sum + ((r[key] as number | null) ?? 0), 0);
+  const total = (key: keyof BoxRow) =>
+    side.rows.reduce(
+      (sum, r) => sum + ((r[key] as number | null) ?? 0),
+      0
+    );
+
   const hasMinutes = side.rows.some((r) => r.min !== null);
 
   return (
@@ -73,48 +83,70 @@ export default function BoxScore({ sides }: { sides: BoxSide[] }) {
       )}
 
       <div className="mt-4 overflow-x-auto rounded-md border border-court-line bg-court-panel">
-        <table className="w-full min-w-[640px] border-separate border-spacing-0 text-sm">
+        <table className="w-full min-w-[600px] border-separate border-spacing-0 text-sm">
           <thead>
             <tr className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-              <th className="sticky left-0 z-10 w-10 min-w-[2.5rem] bg-court-panel px-2 py-2 text-left">#</th>
-              <th className="sticky left-10 z-10 min-w-[9rem] border-r border-court-line bg-court-panel px-2 py-2 text-left">
+              <th className="sticky left-0 z-10 w-9 min-w-[2.25rem] bg-court-panel px-1.5 py-2 text-left">
+                #
+              </th>
+
+              <th className="sticky left-9 z-10 w-[6.5rem] min-w-[6.5rem] border-r border-court-line bg-court-panel px-2 py-2 text-left">
                 Player
               </th>
+
               {COLUMNS.map((c) => (
-                <th key={c.key} title={c.title} className="px-2 py-2 text-center">
+                <th
+                  key={c.key}
+                  title={c.title}
+                  className="whitespace-nowrap px-2 py-2 text-center"
+                >
                   {c.label}
                 </th>
               ))}
             </tr>
           </thead>
+
           <tbody>
             {side.rows.map((r) => (
               <tr key={r.playerId} className="text-white">
-                <td className="sticky left-0 z-10 border-t border-court-line bg-court-panel px-2 py-2 text-white/50">
+                <td className="sticky left-0 z-10 border-t border-court-line bg-court-panel px-1.5 py-2 text-white/50">
                   {r.jersey ?? ""}
                 </td>
-                <td className="sticky left-10 z-10 border-r border-t border-court-line bg-court-panel px-2 py-2 font-semibold">
+
+                <td className="sticky left-9 z-10 w-[6.5rem] min-w-[6.5rem] border-r border-t border-court-line bg-court-panel px-2 py-2 font-semibold">
                   <Link
                     href={`/stats/players/${r.playerId}`}
                     title={r.name}
-                    className="block max-w-[10rem] truncate hover:text-mainstream-orange"
+                    className="block max-w-[6rem] truncate hover:text-mainstream-orange"
                   >
                     {r.name}
                     {r.started ? "*" : ""}
                   </Link>
                 </td>
+
                 {COLUMNS.map((c) => (
-                  <td key={c.key} className="border-t border-court-line px-2 py-2 text-center">
+                  <td
+                    key={c.key}
+                    className="whitespace-nowrap border-t border-court-line px-2 py-2 text-center"
+                  >
                     {r[c.key] === null ? "–" : (r[c.key] as number)}
                   </td>
                 ))}
               </tr>
             ))}
+
             <tr className="font-bold text-mainstream-orange">
-              <td className="sticky left-0 z-10 border-t border-court-line bg-court-panel px-2 py-2" />
-              <td className="sticky left-10 z-10 border-r border-t border-court-line bg-court-panel px-2 py-2">TEAM</td>
+              <td className="sticky left-0 z-10 border-t border-court-line bg-court-panel px-1.5 py-2" />
+
+              <td className="sticky left-9 z-10 w-[6.5rem] min-w-[6.5rem] border-r border-t border-court-line bg-court-panel px-2 py-2">
+                TEAM
+              </td>
+
               {COLUMNS.map((c) => (
-                <td key={c.key} className="border-t border-court-line px-2 py-2 text-center">
+                <td
+                  key={c.key}
+                  className="whitespace-nowrap border-t border-court-line px-2 py-2 text-center"
+                >
                   {c.key === "min" && !hasMinutes ? "–" : total(c.key)}
                 </td>
               ))}
@@ -122,7 +154,10 @@ export default function BoxScore({ sides }: { sides: BoxSide[] }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-white/40">* Starter · Tap a player to see their profile · Swipe the table for more stats</p>
+
+      <p className="mt-3 text-xs text-white/40">
+        * Starter · Tap a player to see their profile · Swipe the table for more stats
+      </p>
     </div>
   );
 }

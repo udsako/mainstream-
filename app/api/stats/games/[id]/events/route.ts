@@ -10,6 +10,8 @@ import {
   markUndone,
   recomputeGame,
   setGameMeta,
+  setStartingLineup,
+  updateLiveEvent,
   LiveSubstitution,
 } from "@/lib/live-db";
 import {
